@@ -1,0 +1,8 @@
+{
+  "components\\StoreRoom.js -> @/components/StoreRoomScene": {
+    "id": "components\\StoreRoom.js -> @/components/StoreRoomScene",
+    "files": [
+      "static/chunks/_app-pages-browser_components_StoreRoomScene_js.js"
+    ]
+  }
+}

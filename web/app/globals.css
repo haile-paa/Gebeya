@@ -1,0 +1,55 @@
+/* web/app/globals.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background: #f2eadb;
+    color: #16120e;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-sans antialiased;
+    min-height: 100vh;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+    letter-spacing: -0.025em;
+  }
+  :focus-visible {
+    outline: 2px solid #c2500f;
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #c2500f;
+    color: #faf5ea;
+  }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50; }
+  .btn-ink { @apply bg-ink text-cream hover:bg-ink-800; }
+  .btn-burnt { @apply bg-burnt text-cream-50 hover:bg-burnt-600; }
+  .btn-line { @apply border border-ink text-ink hover:bg-ink hover:text-cream; }
+  .btn-sm { @apply px-3.5 py-2 text-[13px]; }
+  .input { @apply w-full rounded-md border border-ink/25 bg-cream-50 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-400 focus:border-ink focus:outline-none; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .card { @apply rounded-lg border border-ink/15 bg-cream-50; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-ink/25 px-3 py-1.5 text-[13px] font-medium transition-colors hover:border-ink; }
+  .chip-on { @apply border-ink bg-ink text-cream hover:border-ink; }
+  .hang-tag {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .skeleton { @apply animate-pulse rounded-md bg-cream-200; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
