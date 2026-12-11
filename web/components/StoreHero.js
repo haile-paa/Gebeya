@@ -81,7 +81,7 @@ export default function StoreHero() {
           <br />
           Look around.
         </h1>
-        <p className="mt-3 max-w-[15rem] text-[10px] leading-relaxed text-ink-600">Drag to turn, or pick a wall. Tap anything on it to open it, choose a size and order.</p>
+        <p className="mt-3 max-w-[15rem] text-[10px] leading-relaxed text-ink-600">Drag to turn, or pick a wall. Tap an item to see the shops that sell it.</p>
         <button onClick={() => setFocus('clothing')} className={`mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[11px] font-semibold text-cream ${inStore ? 'pointer-events-auto' : ''}`}>
           Start with clothing <ArrowRight className="h-3 w-3" aria-hidden="true" />
         </button>

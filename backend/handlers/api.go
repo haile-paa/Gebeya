@@ -13,6 +13,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/gridfs"
 )
 
 type API struct {
@@ -21,10 +22,16 @@ type API struct {
 	Shops    *mongo.Collection
 	Products *mongo.Collection
 	Orders   *mongo.Collection
+	Files    *gridfs.Bucket
 }
 
 func New(cfg config.Config, d *mongo.Database) *API {
+	files, err := gridfs.NewBucket(d)
+	if err != nil {
+		panic(err)
+	}
 	return &API{
+		Files:    files,
 		Cfg:      cfg,
 		Users:    d.Collection("users"),
 		Shops:    d.Collection("shops"),

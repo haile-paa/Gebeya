@@ -50,7 +50,7 @@ func main() {
 		AllowHeaders: []string{"Authorization", "Content-Type"},
 		MaxAge:       12 * time.Hour,
 	}))
-	r.Static("/uploads", cfg.UploadDir)
+	r.GET("/uploads/:name", api.ServeUpload)
 
 	v1 := r.Group("/api")
 	v1.GET("/config", api.Config)

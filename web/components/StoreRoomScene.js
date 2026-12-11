@@ -10,7 +10,7 @@ import Env from '@/components/threeEnv';
 import { imgUrl } from '@/lib/api';
 import { tintObject, disposeClone } from '@/components/glbLoader';
 import { usePresetObject } from '@/components/usePreset';
-import { GLB_MODELS, wallPreset, WALL_RACKS } from '@/lib/glbModels';
+import { GLB_MODELS, wallPresetIds, WALL_RACKS } from '@/lib/glbModels';
 import { useRack } from '@/components/WallRack';
 import GalleryPieces from '@/components/GalleryPieces';
 import { WALLS } from '@/lib/storeWalls';
@@ -116,7 +116,7 @@ function cloneTinted(source, hex) {
   return c;
 }
 
-function Tile({ product, source, tint, slot, S, hoverRef, setHover, movedRef, onOpen, sway }) {
+function Tile({ product, source, tint, slot, S, hoverRef, setHover, movedRef, onOpen, onShop, sway }) {
   const group = useRef(null);
   const [tex, setTex] = useState(null);
   const cut = product && product.cutoutUrl;
@@ -196,9 +196,10 @@ function Tile({ product, source, tint, slot, S, hoverRef, setHover, movedRef, on
           document.body.style.cursor = '';
         }}
         onClick={(e) => {
-          if (!info) return;
           e.stopPropagation();
-          if (movedRef.current < 6) onOpen(info.id);
+          if (movedRef.current >= 6) return;
+          if (info) onOpen(info.id);
+          else onShop();
         }}
       >
         {model && (
@@ -262,14 +263,14 @@ function GalleryTitle({ S }) {
   );
 }
 
-function Fixtures({ kind, S, sign }) {
+function Fixtures({ onShop, kind, S, sign }) {
   const rods = [];
   if (kind === 'gallery') {
     return (
       <group>
         <mesh geometry={S.box} material={S.ink} position={[0, 3.2, 0.03]} scale={[4.6, 0.025, 0.04]} />
         <GalleryTitle S={S} />
-        <GalleryPieces S={S} />
+        <GalleryPieces S={S} onSelect={() => onShop('art')} />
       </group>
     );
   }
@@ -303,10 +304,12 @@ function Fixtures({ kind, S, sign }) {
   return <mesh geometry={S.plane} material={S.pegBoard} position={[0, 2.0, 0.03]} scale={[5.2, 3.6, 1]} />;
 }
 
-function Wall({ cfg, items, S, sign, hoverRef, setHover, movedRef, onOpen, onWallClick }) {
-  const modelId = wallPreset(cfg.key, cfg.preset);
-  const source = usePresetObject(modelId);
-  const colors = GLB_MODELS[modelId]?.colors || TINTS;
+function Wall({ cfg, items, S, sign, hoverRef, setHover, movedRef, onOpen, onShop, onWallClick }) {
+  // up to four different models take turns along a wall (fixed number of hooks)
+  const found = wallPresetIds(cfg.key);
+  const ids = found.length ? found.slice(0, 4) : [cfg.preset];
+  const at = (n) => ids[n % ids.length];
+  const sources = [usePresetObject(at(0)), usePresetObject(at(1)), usePresetObject(at(2)), usePresetObject(at(3))];
   const slots = useMemo(() => slotsFor(cfg.kind), [cfg.kind]);
   const [fx, fz] = fwd(cfg.yaw);
   const base = hoverBase(cfg);
@@ -323,19 +326,20 @@ function Wall({ cfg, items, S, sign, hoverRef, setHover, movedRef, onOpen, onWal
         <primitive object={rack} onClick={(e) => { e.stopPropagation(); if (movedRef.current < 6) onWallClick(cfg.key); }} />
       ) : (
         <>
-      <Fixtures kind={cfg.kind} S={S} sign={sign} />
+      <Fixtures onShop={onShop} kind={cfg.kind} S={S} sign={sign} />
       {slots.map((slot) => (
         <Tile
           key={slot.id}
           product={items[slot.id] || null}
-          source={source}
-          tint={colors[(slot.id + base) % colors.length]}
+          source={sources[slot.id % ids.length]}
+          tint={(GLB_MODELS[at(slot.id % ids.length)]?.colors || TINTS)[(slot.id + base) % (GLB_MODELS[at(slot.id % ids.length)]?.colors || TINTS).length]}
           slot={{ ...slot, id: base * 100 + slot.id }}
           S={S}
           hoverRef={hoverRef}
           setHover={setHover}
           movedRef={movedRef}
           onOpen={onOpen}
+          onShop={() => onShop(cfg.shopType)}
           sway={cfg.kind === 'rail'}
         />
       ))}
@@ -547,7 +551,7 @@ export default function StoreRoomScene({ data, focus, onFocus, onHover }) {
           <Tags tagRefs={tagRefs} focusRef={focusRef} />
           <Room S={S} />
           {WALLS.map((cfg) => (
-            <Wall key={cfg.key} cfg={cfg} items={data[cfg.key] || []} S={S} sign={sign} hoverRef={hoverRef} setHover={onHover} movedRef={movedRef} onOpen={open} onWallClick={(k) => focusRef.current === 'store' && onFocus(k)} />
+            <Wall key={cfg.key} cfg={cfg} items={[]} onShop={(type) => router.push(`/shops?type=${type}`)} S={S} sign={sign} hoverRef={hoverRef} setHover={onHover} movedRef={movedRef} onOpen={open} onWallClick={(k) => focusRef.current === 'store' && onFocus(k)} />
           ))}
           <BlankWall yaw={(3 * Math.PI) / 4} S={S} />
         </Canvas>

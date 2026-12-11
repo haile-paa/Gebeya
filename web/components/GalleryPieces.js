@@ -23,7 +23,7 @@ function useImage(url) {
   return tex;
 }
 
-export default function GalleryPieces({ S }) {
+export default function GalleryPieces({ S, onSelect }) {
   const mona = useImage('/gallery/monalisa.webp');
   const decor = useImage('/gallery/decor.webp');
   const [model, setModel] = useState(null);
@@ -41,7 +41,7 @@ export default function GalleryPieces({ S }) {
   const lion = useMemo(() => model && model.clone(true), [model]);
 
   return (
-    <group>
+    <group onClick={(e) => { e.stopPropagation(); if (e.delta < 6) onSelect(); }}>
       {/* lion on a shelf */}
       {lion && (
         <group position={[-1.7, 2.05, 0.55]} scale={1.6 / 1.9}>

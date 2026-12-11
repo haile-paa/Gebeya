@@ -2,9 +2,9 @@
 package handlers
 
 import (
+	"bytes"
 	"io"
 	"net/http"
-	"os"
 	"path/filepath"
 
 	"github.com/gin-gonic/gin"
@@ -49,20 +49,23 @@ func (a *API) Upload(c *gin.Context) {
 		fail(c, http.StatusInternalServerError, "could not store the file")
 		return
 	}
-	if err := os.MkdirAll(a.Cfg.UploadDir, 0o755); err != nil {
-		fail(c, http.StatusInternalServerError, "could not store the file")
-		return
-	}
-	name := primitive.NewObjectID().Hex() + ext
-	dst, err := os.Create(filepath.Join(a.Cfg.UploadDir, name))
-	if err != nil {
-		fail(c, http.StatusInternalServerError, "could not store the file")
-		return
-	}
-	defer dst.Close()
-	if _, err := io.Copy(dst, src); err != nil {
+	id := primitive.NewObjectID()
+	name := id.Hex() + ext
+	if err := a.Files.UploadFromStreamWithID(id, name, src); err != nil {
 		fail(c, http.StatusInternalServerError, "could not store the file")
 		return
 	}
 	c.JSON(http.StatusCreated, gin.H{"url": "/uploads/" + name})
+}
+
+// ServeUpload returns an image stored in MongoDB (GridFS).
+func (a *API) ServeUpload(c *gin.Context) {
+	name := filepath.Base(c.Param("name"))
+	var buf bytes.Buffer
+	if _, err := a.Files.DownloadToStreamByName(name, &buf); err != nil {
+		fail(c, http.StatusNotFound, "image not found")
+		return
+	}
+	c.Header("Cache-Control", "public, max-age=31536000, immutable")
+	c.Data(http.StatusOK, http.DetectContentType(buf.Bytes()), buf.Bytes())
 }

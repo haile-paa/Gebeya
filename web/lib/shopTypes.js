@@ -54,7 +54,7 @@ const BASE_TYPES = [
   },
 ];
 
-export const SHOP_TYPES = BASE_TYPES.map((t) => ({ ...t, presets: [...glbIdsFor(t.id), ...t.presets] }));
+export const SHOP_TYPES = BASE_TYPES.map((t) => ({ ...t, presets: [...new Set([...glbIdsFor(t.id), ...t.presets])] }));
 
 export const CATEGORIES = [...new Set(SHOP_TYPES.flatMap((t) => t.categories))];
 

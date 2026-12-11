@@ -23,6 +23,36 @@ export const GLB_MODELS = {
     tint: ['K_Rib_100Ctn_200GSM_M_DF22014_FRONT_2704', 'Material1320639'],
     finishes: [],
   },
+  tshirt: {
+    file: '/models/tshirt3d.glb',
+    label: 'T-shirt',
+    shopTypes: ['clothing', 'general'],
+    wall: 'clothing',
+    fallback: 'tshirt',
+    rotate: [0, 0, 0],
+    tint: ['FABRIC 1_FRONT_2458'],
+    finishes: [],
+  },
+  jeans: {
+    file: '/models/jeans.glb',
+    label: 'Cargo jeans',
+    shopTypes: ['clothing', 'general'],
+    wall: 'clothing',
+    fallback: 'box',
+    rotate: [0, 0, 0],
+    tint: [],
+    finishes: [],
+  },
+  jacket: {
+    file: '/models/jacket.glb',
+    label: 'Denim jacket',
+    shopTypes: ['clothing', 'general'],
+    wall: 'clothing',
+    fallback: 'tshirt',
+    rotate: [0, 0, 0],
+    tint: ['DF Denim_FRONT_2670', 'Material1041664'],
+    finishes: [],
+  },
   shoe: {
     file: '/models/shoe.glb',
     label: 'Shoe',
@@ -47,6 +77,8 @@ export const GLB_MODELS = {
 
 export const glbIdsFor = (shopTypeId) => Object.keys(GLB_MODELS).filter((id) => GLB_MODELS[id].shopTypes?.includes(shopTypeId));
 
+// Every model shown on a wall; the wall takes turns between them.
+export const wallPresetIds = (wallKey) => Object.keys(GLB_MODELS).filter((id) => GLB_MODELS[id].wall === wallKey);
 export const wallPreset = (wallKey, fallback) => Object.keys(GLB_MODELS).find((id) => GLB_MODELS[id].wall === wallKey) || fallback;
 
 // A whole row shown once on a wall (not one copy per product).
