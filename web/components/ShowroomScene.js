@@ -8,6 +8,9 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { imgUrl } from '@/lib/api';
 import { etb, salePrice } from '@/lib/format';
+import Env from '@/components/threeEnv';
+import { tintObject } from '@/components/glbLoader';
+import { usePresetObject } from '@/components/usePreset';
 
 const GAP = 1.9;
 const RAIL_Y = 1.4;
@@ -29,11 +32,40 @@ function makeTeeGeometry() {
   return new THREE.ShapeGeometry(s);
 }
 
+// Which premade 3D model stands for a product. Returns '' when none fits (its photo is shown instead).
+function modelFor(p) {
+  if (!p.id) return 'tshirt';
+  if (p.view3d?.mode === 'preset' && p.view3d.preset) return p.view3d.preset;
+  const title = (p.title || '').toLowerCase();
+  if (p.category === 'Trousers & jeans') return 'jeans';
+  if (p.category === 'Hoodies & jackets') return title.includes('jacket') ? 'jacket' : 'hoodie';
+  if (p.category === 'Shirts') return 'tshirt';
+  if (p.shopType === 'shoes') return 'shoe';
+  if (p.shopType === 'bags') return 'handbag';
+  return '';
+}
+
+function Model({ id, hex }) {
+  const source = usePresetObject(id);
+  const object = useMemo(() => {
+    if (!source) return null;
+    if (hex) tintObject(source, hex);
+    return source;
+  }, [source, hex]);
+  if (!object) return null;
+  return (
+    <group position={[0, -1.0, 0]} scale={0.75}>
+      <primitive object={object} />
+    </group>
+  );
+}
+
 function Item({ entry, index, hoverRef, setLabel, movedRef, onOpen, calm }) {
   const group = useRef(null);
   const photoMat = useRef(null);
   const [tex, setTex] = useState(null);
-  const url = entry.images && entry.images[0];
+  const model = modelFor(entry);
+  const url = !model && entry.images && entry.images[0];
 
   useEffect(() => {
     if (!url) return undefined;
@@ -102,7 +134,9 @@ function Item({ entry, index, hoverRef, setLabel, movedRef, onOpen, calm }) {
       }}
     >
       <mesh position={[0, -0.15, 0]} geometry={entry.__hook} material={entry.__ink} />
-      {tex ? (
+      {model ? (
+        <Model id={model} hex={entry.colors?.[0]?.hex} />
+      ) : tex ? (
         <>
           <mesh position={[0, -1.05, -0.01]} geometry={entry.__frame} material={entry.__ink} />
           <mesh position={[0, -1.05, 0]} geometry={entry.__photo}>
@@ -255,6 +289,9 @@ export default function ShowroomScene({ products = [], className = 'h-[460px]' }
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%] border-t border-ink/10 bg-cream-300/40" aria-hidden="true" />
       <SceneBoundary>
         <Canvas dpr={[1, 2]} camera={{ position: [0, 0.55, 5.2], fov: 38 }} gl={{ antialias: true, alpha: true }}>
+          <Env />
+          <hemisphereLight args={['#FFF8EA', '#D8C9AB', 0.8]} />
+          <directionalLight position={[2, 3, 4]} intensity={0.6} />
           <Scene entries={entries} hoverRef={hoverRef} setLabel={setLabel} movedRef={movedRef} target={target} onOpen={(id) => router.push(`/product/${id}`)} calm={calm} />
         </Canvas>
       </SceneBoundary>
