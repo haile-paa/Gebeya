@@ -1,73 +1,167 @@
-# Gebeya marketplace
+<div align="center">
 
-Multi-seller marketplace. Next.js + Tailwind + React Three Fiber on the front, Go (Gin) + MongoDB on the back.
-Palette: cream, ink black, burnt orange only. No emoji anywhere; icons are Lucide.
+# Gebeya Store
 
-## Run
+**A 3D online marketplace for Ethiopia, where you walk into the store instead of scrolling a list.**
 
-Backend (Go 1.22+, MongoDB running locally)
+Clothing, shoes, bags, art and more. Every seller gets their own shop and one link to share.
 
-    cd backend
-    cp .env.example .env
-    go mod tidy
-    go run .
+[Live site](https://gebeya-store.vercel.app) · [Portfolio](https://haileyesus.vercel.app) · [Author on GitHub](https://github.com/haile-paa)
 
-Frontend (Node 20+)
+</div>
 
-    cd web
-    cp .env.example .env.local
-    npm install
-    npm run dev
+---
 
-Open http://localhost:3000. Register as a seller, set payment accounts in Shop settings, post a product, share the shop link.
+## What is Gebeya?
 
-## Commission (off by default)
+Gebeya (ገበያ) means *market* in Amharic. Gebeya Store is a marketplace where many independent sellers open their own shop, and buyers browse everything in one place.
 
-In backend/.env:
+Most online shops are a long grid of small photos. Gebeya opens as a **3D store room**. Clothes hang on a rail, shoes sit on a wall rack, bags stand on shelves and art hangs in a gallery. The visitor drags to look around, taps something and lands in the shops that sell it.
 
-    COMMISSION_ENABLED=false     # set true to switch on
-    COMMISSION_PERCENT=5
-    COMMISSION_FLAT=0
+It is built for how people in Ethiopia really buy and sell: prices in **birr (ETB)**, payment by **Telebirr, CBE or bank transfer** with a screenshot as proof, **cash on delivery**, and **pickup or delivery** chosen per order.
 
-When on, the fee is stored on each order when it is marked delivered (services/commission.go) and the
-seller dashboard shows the commission owed. When off, the code stays in place and every fee is 0.
+---
 
-## Flow
+## Screenshots
 
-- Anyone can browse products and open a shop link (/s/<slug>) without an account.
-- Ordering needs an account: checkout sends guests to register, then back.
-- Checkout is per shop. Payment: Telebirr, CBE, other banks (buyer attaches screenshot and/or SMS text) or cash on delivery.
-- Seller reviews proof in Dashboard > Orders: accept (order becomes confirmed) or reject with a reason; buyer can resubmit.
-- Pre-order items skip the stock check. Delivery fee and free-delivery threshold come from each shop's settings.
+### Computer
 
-## Notes
+| The 3D store | Clothing wall |
+| :---: | :---: |
+| ![3D store on computer](docs/screenshots/pc-store.png) | ![Clothing wall on computer](docs/screenshots/pc-clothing.png) |
 
-- Uploads (product photos, logos, payment screenshots) are saved to backend/uploads and served at /uploads. Use object storage (S3, R2) before real traffic, and keep payment proofs private.
-- Money is float64 rounded to 2 decimals; fine for ETB at this scale.
-- Rate limiting, email/SMS verification and an admin panel are not included yet.
+| Art gallery beside the shoe wall | A seller's shop page |
+| :---: | :---: |
+| ![Art gallery on computer](docs/screenshots/pc-art-gallery.png) | ![Shop page on computer](docs/screenshots/pc-shop.png) |
 
-## Shop types and 3D
+| Product page | Cart |
+| :---: | :---: |
+| ![Product page on computer](docs/screenshots/pc-product.png) | ![Cart on computer](docs/screenshots/pc-cart.png) |
 
-- Sellers choose a shop type at sign-up (jewelry, human hair, shoes, clothing, electronics, bags, beauty, home, general). It sets the product categories, size sets and which premade 3D models are offered first. It can be changed in Shop settings.
-- Product form, "3D view" section:
-  - Premade model: stylised parametric models (phone, headphones, ring, necklace, bangle, watch, sneaker, t-shirt, handbag, hair bundle, gift box) that take the colours the seller picks. Buyers switch colour on the product page and the model changes with it. Models live in `web/components/models3d.js`; add one by adding a builder and an entry in `web/lib/presets.js`.
-  - My photo: the background is removed in the seller's browser, the PNG is uploaded, and the product is shown as a rounded, shiny 3D piece (`web/lib/cutout.js`) that sways and can be dragged.
-- The phone model is a generic Pro-style phone, not Apple's official model. For an exact device, use My photo, or add a licensed GLB file and load it with a GLTF loader in `Product3DScene.js`.
-- Background removal loads `@imgly/background-removal` from a CDN at runtime (`web/lib/removeBackground.js`). It is AGPL-3.0, so check the licence before a commercial launch, or swap that one function for a hosted API or your own rembg service. This part could not be run in the build sandbox (no access to the model download), so test it once on your machine.
+### Phone
 
-## Art gallery room
+<p align="center">
+  <img src="docs/screenshots/phone-store.png" width="260" alt="3D store on phone">
+</p>
 
-- Choose "Art gallery" as the shop type. The product form then asks for artist, medium, real width and height (cm), year and framed or unframed.
-- `/s/<slug>/gallery` is a 3D hall: artworks hang on both walls at their real proportions with a plaque under each, an orange runner on the floor and the shop name on the far wall.
-- Visitors drag to look around, scroll / arrow keys / on-screen buttons to walk, and click a piece to walk up to it and see the details card with a link to order. Works on phones (drag to look and walk).
-- The seller dashboard shows the gallery link next to the shop link. The shop page for art shops opens with an "Enter the gallery" banner, and each artwork page has "See it in the gallery".
-- The gallery shows up to 40 artworks (`MAX_ENTRIES` in `web/components/GalleryRoomScene.js`). Use a straight-on photo as the first image of each piece.
+---
 
-## Front page (3D store room)
+## How it works
 
-The home page is a full-screen 3D room modelled on the inspiration video: "Walk in. Look around.", a floating menu pill (Store, Clothing, Shoes, Bags, Jewelry, more), a clothing rail with a store sign, a wire shelf for shoes, a wooden cubby for bags and a pegboard for jewelry.
+### For buyers
 
-- Drag to turn the room. Tap a wall tag, a pill, or the wall itself to walk up to it; drag sideways to slide along it.
-- Each wall shows the newest real products of that shop type (`web/lib/storeWalls.js` sets the wall order, shop types and slots). Products with a transparent cut-out photo hang as objects, others as framed photos. Empty slots show stylised placeholder models until sellers fill the wall.
-- The main navbar is hidden on the home page (the round menu button top-left replaces it). Deals, new arrivals, the seller banner and the footer sit below the room.
-- The room keeps the site palette (cream, ink black, burnt orange) instead of the video's cool grey.
+1. **Walk into the store.** The home page is a 3D room with four sections: Clothing, Shoes, Bags and Art. Drag to turn, or use the tabs at the bottom to jump to a section.
+2. **Tap an item.** Tapping a hoodie, sneaker or painting opens the list of shops that sell that kind of product.
+3. **Enter a shop.** Every shop has its own page. Clothing shops show their products hanging on a rail, and art shops open as a walk-through gallery.
+4. **Look at the product in 3D.** Buyers rotate the item, pick a size and a colour, then add it to the cart.
+5. **Check out.** Choose delivery or pickup, then choose how to pay. With Telebirr, CBE or a bank transfer, the buyer uploads a screenshot of the payment message. The buyer can also pay on delivery.
+6. **Follow the order.** The *My orders* page shows each order moving from *Placed* to *Confirmed*, *On the way* and *Delivered*. If a payment is rejected, the buyer sees the seller's reason and can send a new proof.
+
+### For sellers
+
+1. **Open a shop** with a name, logo, city, delivery fee, pickup address and payment details, and get one link to share anywhere.
+2. **Post products** with photos, price, discount, sizes, colours, stock and a category.
+3. **Pick a 3D look.** Each product can use a ready-made 3D model (hoodie, T-shirt, jeans, jacket, sneaker, handbag and more) in the colours the seller chooses, or can turn the seller's own photo into a 3D cut-out.
+4. **Manage orders** from the dashboard: check payment proofs, accept or reject them, and move each order from confirmed to delivered.
+5. **Watch the numbers** on the dashboard overview.
+
+---
+
+## Features
+
+### The 3D store
+- A walkable room with a clothing rail, a shoe rack, a bag shelf and an art gallery
+- Ready-made 3D products that take different colours, for example the same sneaker in red, blue and green
+- Sections that glide into view from the bottom tabs, or by dragging
+- Smooth on phones, with lighter models and fewer polygons
+
+### Shops and products
+- Ten shop types: clothing, shoes, bags, art, jewelry, electronics, beauty, hair, home and a general store
+- Categories and size charts that fit each type (clothes, jeans, shoes, rings)
+- Discounts shown as a percentage with the old price crossed out
+- **Pre-order** badges for items that are not in stock yet
+- A *Deals this week* section on the home page
+- Product pages with a 3D viewer that buyers drag to rotate
+
+### The art gallery
+- Art shops open as a **virtual gallery room** where each piece hangs at its real size
+- A small plaque under each piece shows the artist, year, medium and size
+- Visitors walk along the walls with drag, scroll or arrow keys
+
+### Orders and payment
+- Delivery or pickup, chosen at checkout
+- **Telebirr, CBE, bank transfer and cash on delivery**
+- Upload a payment screenshot, the seller reviews it, then accepts or rejects it with a note
+- Order and payment statuses are shown in plain language on both sides
+
+### Seller dashboard
+- Overview with shop statistics
+- Product list, plus pages to add and edit products
+- Orders with payment review and status updates
+- Shop settings for logo, contact, delivery fee, pickup address and payment details
+
+### Accounts
+- Registration and login for buyers and sellers
+- A buyer's cart, orders and order history stay with their account
+
+---
+
+## Built with
+
+| Part | Technology |
+| --- | --- |
+| Website | Next.js and React |
+| 3D | Three.js with React Three Fiber |
+| Styling | Tailwind CSS |
+| Server | Go |
+| Database | MongoDB (including product and shop images) |
+| Hosting | Vercel for the website, Render for the server |
+
+3D models are prepared as compressed **GLB** files so a whole shelf of products loads quickly, even on a phone with a slow connection.
+
+---
+
+## Project layout
+
+```
+gebeya/
+├── web/                 The website
+│   ├── app/             Pages: store, browse, shops, product, cart,
+│   │                    checkout, orders, seller dashboard, login
+│   ├── components/      3D scenes, product cards, forms
+│   ├── lib/             Shop types, 3D model list, helpers
+│   └── public/
+│       ├── models/      Ready-made 3D products (GLB)
+│       └── gallery/     Pictures used in the art gallery
+└── backend/             The server (Go)
+    ├── handlers/        Accounts, products, shops, orders, uploads
+    └── models/          Data shapes stored in MongoDB
+```
+
+---
+
+## Roadmap
+
+- More ready-made 3D products: dresses, trousers, bags, watches
+- Amharic language for the whole site
+- Order notifications for sellers
+- Buyer reviews and ratings
+- Shop search and filters by city
+
+---
+
+## About the author
+
+Built by **Haileyesus Eyasu**, full-stack developer from Addis Ababa, Ethiopia.
+
+- Portfolio: [haileyesus.vercel.app](https://haileyesus.vercel.app)
+- GitHub: [haile-paa](https://github.com/haile-paa)
+- LinkedIn: [Haileyesus Eyasu](https://linkedin.com/in/haileyesus-404795264)
+
+---
+
+<div align="center">
+
+**Gebeya Store: walk in, look around, order.**
+
+</div>
